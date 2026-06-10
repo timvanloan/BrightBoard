@@ -182,6 +182,37 @@ function UxChannelsLettering({
   );
 }
 
+function WinningLettering({
+  shape,
+}: {
+  shape: Extract<Shape, { type: BoxShapeType }>;
+}) {
+  const { x, y, width: w, height: h } = shape;
+  const red = "#dc2626";
+  const common = {
+    fontFamily: "var(--font-handwriting)",
+    fill: red,
+    fontWeight: 700,
+    fontStyle: "italic",
+  } as const;
+  return (
+    <g className="pointer-events-none select-none">
+      <text x={x + w * 0.08} y={y + h * 0.4} fontSize={Math.max(20, w * 0.095)} style={common}>
+        Stop rebuilding the engine.
+      </text>
+      <text
+        x={x + w * 0.08}
+        y={y + h * 0.74}
+        fontSize={Math.max(20, w * 0.095)}
+        textDecoration="underline"
+        style={common}
+      >
+        Start winning the race.
+      </text>
+    </g>
+  );
+}
+
 function getBoxLabelFontSize(shape: Extract<Shape, { type: BoxShapeType }>, text: string) {
   const lines = (text || "").split("\n");
   const longestLine = lines.reduce((max, line) => Math.max(max, line.length), 0);
@@ -247,7 +278,7 @@ function getArrowHeadLines(shape: Extract<Shape, { type: "line" }>) {
 export default function Home() {
   const [tool, setTool] = useState<Tool>("rectangle");
   const [flowMode, setFlowMode] = useState<FlowMode>("lr");
-  const [lineEnding, setLineEnding] = useState<LineEnding>("none");
+  const [lineEnding, setLineEnding] = useState<LineEnding>("end");
   const [board, dispatch] = useReducer(boardReducer, initialBoardState);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [animateIds, setAnimateIds] = useState<Record<string, boolean>>({});
@@ -392,25 +423,30 @@ export default function Home() {
       if ((event.metaKey || event.ctrlKey) && key === "z") return dispatch({ type: event.shiftKey ? "redo" : "undo" });
       if ((event.metaKey || event.ctrlKey) && key === "y") return dispatch({ type: "redo" });
       if (key === "s") setTool("security");
-      if (key === "r") setTool("rectangle");
-      if (key === "o") setTool("ellipse");
+      if (key === "f") setTool("rectangle");
+      if (key === "g") setTool("ellipse");
       if (key === "q") setTool("triangle");
+      if (key === "r") setTool("bracketLeft");
       if (key === "l") setTool("line");
       if (key === "t") setTool("text");
       if (key === "k") setTool("customer");
       if (key === "h") setTool("agentHarness");
-      if (key === "y") setTool("community");
+      if (key === "y") setTool("agent");
+      if (key === "c") setTool("community");
       if (key === "b") setTool("businessLogic");
       if (key === "u") setTool("uxChannels");
-      if (key === "i") setTool("idea");
+      if (key === "i") setTool("innovation");
+      if (key === "e") setTool("speed");
+      if (key === "o") setTool("roi");
+      if (key === "a") setTool("availability");
       if (key === "v") setTool("valueInMarket");
       if (key === "j") setTool("llm");
-      if (key === "a") setTool("agent");
+      if (key === "z") setTool("cloud");
       if (key === "x") setTool("claudeCode");
-      if (key === "c") setTool("cloud");
       if (key === "d") setTool("dataLake");
       if (key === "n") setTool("integration");
       if (key === "m") setTool("mcp");
+      if (key === "w") setTool("winning");
       if (key === "p") window.open("/presenter", "sketchflow-presenter");
     };
     window.addEventListener("keydown", onKeyDown);
@@ -499,7 +535,14 @@ export default function Home() {
       return;
     }
 
-    setDraft({ type: tool as Draft["type"], x: point.x, y: point.y, width: 0, height: 0, color: selectedColor } as Draft);
+    setDraft({
+      type: tool as Draft["type"],
+      x: point.x,
+      y: point.y,
+      width: 0,
+      height: 0,
+      color: tool === "winning" ? "#dc2626" : selectedColor,
+    } as Draft);
   };
 
   const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
@@ -632,14 +675,15 @@ export default function Home() {
       <div className="pointer-events-none fixed left-0 top-0 z-30 flex w-full justify-center p-4">
         <div className="pointer-events-auto flex max-w-[1280px] flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white/95 p-1 text-sm shadow-md backdrop-blur">
           {[
-            { id: "select", label: "Select" }, { id: "rectangle", label: "Rect (R)" }, { id: "ellipse", label: "Circle (O)" },
-            { id: "triangle", label: "Triangle (Q)" }, { id: "bracketRight", label: "Bracket >" }, { id: "bracketLeft", label: "Bracket <" },
+            { id: "select", label: "Select" }, { id: "rectangle", label: "Rect (F)" }, { id: "ellipse", label: "Circle (G)" },
+            { id: "triangle", label: "Triangle (Q)" }, { id: "bracketRight", label: "Bracket >" }, { id: "bracketLeft", label: "Bracket < (R)" },
             { id: "bracketUp", label: "Bracket ^" }, { id: "bracketDown", label: "Bracket v" }, { id: "line", label: "Line (L)" }, { id: "storage", label: "Storage" },
-            { id: "customer", label: "Customer (K)" }, { id: "community", label: "Community (Y)" }, { id: "businessLogic", label: "Business Logic (B)" },
-            { id: "security", label: "Security (S)" }, { id: "uxChannels", label: "UX/Channels (U)" }, { id: "idea", label: "Idea (I)" },
-            { id: "valueInMarket", label: "Value in Market (V)" }, { id: "llm", label: "LLM (J)" }, { id: "agent", label: "Agent (A)" }, { id: "agentHarness", label: "Agent Harness (H)" },
+            { id: "customer", label: "Customer (K)" }, { id: "community", label: "Community (C)" }, { id: "businessLogic", label: "Business Logic (B)" },
+            { id: "security", label: "Security (S)" }, { id: "uxChannels", label: "UX/Channels (U)" }, { id: "innovation", label: "Innovation (I)" },
+            { id: "speed", label: "Speed (E)" }, { id: "roi", label: "ROI (O)" }, { id: "availability", label: "Availability (A)" },
+            { id: "valueInMarket", label: "Value in Market (V)" }, { id: "llm", label: "LLM (J)" }, { id: "agent", label: "Agent (Y)" }, { id: "agentHarness", label: "Agent Harness (H)" },
             { id: "claudeCode", label: "Claude Code (X)" },
-            { id: "cloud", label: "Cloud (C)" }, { id: "dataLake", label: "Data Lake (D)" }, { id: "integration", label: "Integration (N)" },
+            { id: "cloud", label: "Cloud (Z)" }, { id: "dataLake", label: "Data Lake (D)" }, { id: "winning", label: "Winning (W)" }, { id: "integration", label: "Integration (N)" },
             { id: "mcp", label: "MCP (M)" }, { id: "text", label: "Text (T)" },
           ].map((item) => (
             <button key={item.id} onClick={() => setTool(item.id as Tool)} className={`rounded-lg px-3 py-1.5 transition ${tool === item.id ? "bg-blue-600 text-white" : "hover:bg-slate-100"}`}>{item.label}</button>
@@ -754,6 +798,7 @@ export default function Home() {
                 {shape.type === "uxChannels" && (
                   <UxChannelsLettering shape={shape} fill={shape.color ?? DEFAULT_SHAPE_COLOR} />
                 )}
+                {shape.type === "winning" && <WinningLettering shape={shape} />}
                 {hasLabel && (
                   <HandwrittenText
                     text={shape.label ?? ""}
@@ -931,23 +976,28 @@ export default function Home() {
               <div><span className="font-medium">Cmd/Ctrl+V</span> Paste selection</div>
               <div><span className="font-medium">Delete / Backspace</span> Delete selection</div>
               <div><span className="font-medium">P</span> Open presenter window</div>
-              <div><span className="font-medium">S</span> Security</div>
-              <div><span className="font-medium">R</span> Rectangle</div>
-              <div><span className="font-medium">O</span> Circle/Oval</div>
+              <div><span className="font-medium">F</span> Rectangle</div>
+              <div><span className="font-medium">G</span> Circle/Oval</div>
               <div><span className="font-medium">Q</span> Triangle</div>
-              <div><span className="font-medium">Bracket buttons</span> Left/Right/Up/Down</div>
+              <div><span className="font-medium">R</span> Bracket Left</div>
+              <div><span className="font-medium">Bracket buttons</span> Right/Up/Down</div>
               <div><span className="font-medium">K</span> Customer</div>
               <div><span className="font-medium">H</span> Agent Harness</div>
-              <div><span className="font-medium">Y</span> Community</div>
+              <div><span className="font-medium">C</span> Community</div>
               <div><span className="font-medium">B</span> Business Logic</div>
               <div><span className="font-medium">U</span> UX/Channels/Experiences</div>
-              <div><span className="font-medium">I</span> Idea</div>
+              <div><span className="font-medium">I</span> Innovation</div>
+              <div><span className="font-medium">E</span> Speed</div>
+              <div><span className="font-medium">O</span> ROI</div>
+              <div><span className="font-medium">A</span> Availability</div>
               <div><span className="font-medium">V</span> Value in Market</div>
               <div><span className="font-medium">J</span> LLM</div>
               <div><span className="font-medium">L</span> Connector line</div>
+              <div><span className="font-medium">S</span> Security</div>
+              <div><span className="font-medium">W</span> Winning</div>
               <div><span className="font-medium">T</span> Text tool</div>
               <div><span className="font-medium">Color swatches</span> Change object color</div>
-              <div><span className="font-medium">A/X/C/D/N/M</span> Agent/Claude Code/Cloud/Data Lake/Integration/MCP</div>
+              <div><span className="font-medium">Y/X/Z/D/N/M</span> Agent/Claude Code/Cloud/Data Lake/Integration/MCP</div>
             </div>
           </div>
         </div>

@@ -19,7 +19,11 @@ export type Tool =
   | "businessLogic"
   | "security"
   | "uxChannels"
-  | "idea"
+  | "winning"
+  | "innovation"
+  | "speed"
+  | "roi"
+  | "availability"
   | "valueInMarket"
   | "llm"
   | "storage"
@@ -47,7 +51,11 @@ export type BoxShapeType =
   | "businessLogic"
   | "security"
   | "uxChannels"
-  | "idea"
+  | "winning"
+  | "innovation"
+  | "speed"
+  | "roi"
+  | "availability"
   | "valueInMarket"
   | "llm"
   | "storage"
@@ -527,7 +535,11 @@ function getBoxSets(shape: Extract<Shape, { type: BoxShapeType }>) {
     ];
   }
 
-  if (shape.type === "idea") {
+  if (shape.type === "winning") {
+    return [];
+  }
+
+  if (shape.type === "innovation") {
     const bulbCx = x + w * 0.5;
     const bulbCy = y + h * 0.42;
     const bulbW = w * 0.56;
@@ -539,14 +551,106 @@ function getBoxSets(shape: Extract<Shape, { type: BoxShapeType }>) {
       ...roughGenerator.line(x + w * 0.42, y + h * 0.66, x + w * 0.42, y + h * 0.76, options).sets,
       ...roughGenerator.line(x + w * 0.58, y + h * 0.66, x + w * 0.58, y + h * 0.76, options).sets,
       ...roughGenerator.rectangle(x + w * 0.38, y + h * 0.76, w * 0.24, h * 0.14, options).sets,
+      // Screw hatches at base
+      ...roughGenerator.line(x + w * 0.4, y + h * 0.79, x + w * 0.6, y + h * 0.79, options).sets,
+      ...roughGenerator.line(x + w * 0.4, y + h * 0.83, x + w * 0.6, y + h * 0.83, options).sets,
+      ...roughGenerator.line(x + w * 0.4, y + h * 0.87, x + w * 0.6, y + h * 0.87, options).sets,
       // Filament
       ...roughGenerator.line(x + w * 0.45, y + h * 0.52, x + w * 0.55, y + h * 0.52, options).sets,
       ...roughGenerator.line(x + w * 0.45, y + h * 0.52, x + w * 0.5, y + h * 0.58, options).sets,
       ...roughGenerator.line(x + w * 0.55, y + h * 0.52, x + w * 0.5, y + h * 0.58, options).sets,
-      // Rays to show "on"
-      ...roughGenerator.line(x + w * 0.5, y + h * 0.08, x + w * 0.5, y + h * 0.18, options).sets,
-      ...roughGenerator.line(x + w * 0.22, y + h * 0.18, x + w * 0.3, y + h * 0.26, options).sets,
-      ...roughGenerator.line(x + w * 0.78, y + h * 0.18, x + w * 0.7, y + h * 0.26, options).sets,
+      ...roughGenerator.curve(
+        [
+          [x + w * 0.44, y + h * 0.58],
+          [x + w * 0.48, y + h * 0.55],
+          [x + w * 0.52, y + h * 0.61],
+          [x + w * 0.56, y + h * 0.58],
+        ],
+        options,
+      ).sets,
+      // Rays kept outside the bulb silhouette.
+      ...roughGenerator.line(x + w * 0.5, y + h * 0.02, x + w * 0.5, y + h * 0.11, options).sets,
+      ...roughGenerator.line(x + w * 0.28, y + h * 0.06, x + w * 0.35, y + h * 0.13, options).sets,
+      ...roughGenerator.line(x + w * 0.72, y + h * 0.06, x + w * 0.65, y + h * 0.13, options).sets,
+      ...roughGenerator.line(x + w * 0.1, y + h * 0.26, x + w * 0.2, y + h * 0.31, options).sets,
+      ...roughGenerator.line(x + w * 0.9, y + h * 0.26, x + w * 0.8, y + h * 0.31, options).sets,
+      ...roughGenerator.line(x + w * 0.1, y + h * 0.52, x + w * 0.21, y + h * 0.5, options).sets,
+      ...roughGenerator.line(x + w * 0.9, y + h * 0.52, x + w * 0.79, y + h * 0.5, options).sets,
+    ];
+  }
+
+  if (shape.type === "speed") {
+    const tipX = x + w * 0.9;
+    const bodyTop = y + h * 0.32;
+    const bodyBottom = y + h * 0.62;
+    return [
+      // Forward arrow body.
+      ...roughGenerator.path(
+        [
+          `M ${x + w * 0.14} ${bodyTop}`,
+          `L ${x + w * 0.58} ${bodyTop}`,
+          `L ${x + w * 0.58} ${y + h * 0.2}`,
+          `L ${tipX} ${y + h * 0.47}`,
+          `L ${x + w * 0.58} ${y + h * 0.74}`,
+          `L ${x + w * 0.58} ${bodyBottom}`,
+          `L ${x + w * 0.14} ${bodyBottom}`,
+          "Z",
+        ].join(" "),
+        options,
+      ).sets,
+      // Wheels.
+      ...roughGenerator.circle(x + w * 0.3, y + h * 0.78, h * 0.2, options).sets,
+      ...roughGenerator.circle(x + w * 0.56, y + h * 0.78, h * 0.2, options).sets,
+      // Wheel motion accents.
+      ...roughGenerator.arc(x + w * 0.3, y + h * 0.78, h * 0.28, h * 0.28, Math.PI * 1.2, Math.PI * 1.9, false, options).sets,
+      ...roughGenerator.arc(x + w * 0.56, y + h * 0.78, h * 0.28, h * 0.28, Math.PI * 1.2, Math.PI * 1.9, false, options).sets,
+    ];
+  }
+
+  if (shape.type === "roi") {
+    return [
+      // Central dollar sign.
+      ...roughGenerator.path(
+        [
+          `M ${x + w * 0.6} ${y + h * 0.28}`,
+          `Q ${x + w * 0.39} ${y + h * 0.2}, ${x + w * 0.39} ${y + h * 0.4}`,
+          `Q ${x + w * 0.39} ${y + h * 0.52}, ${x + w * 0.56} ${y + h * 0.57}`,
+          `Q ${x + w * 0.72} ${y + h * 0.63}, ${x + w * 0.67} ${y + h * 0.78}`,
+          `Q ${x + w * 0.6} ${y + h * 0.89}, ${x + w * 0.42} ${y + h * 0.8}`,
+        ].join(" "),
+        options,
+      ).sets,
+      // Two vertical bars through the "$".
+      ...roughGenerator.line(x + w * 0.49, y + h * 0.2, x + w * 0.49, y + h * 0.88, options).sets,
+      ...roughGenerator.line(x + w * 0.53, y + h * 0.2, x + w * 0.53, y + h * 0.88, options).sets,
+    ];
+  }
+
+  if (shape.type === "availability") {
+    const lockBodyX = x + w * 0.2;
+    const lockBodyY = y + h * 0.42;
+    const lockBodyW = w * 0.6;
+    const lockBodyH = h * 0.46;
+    return [
+      // Thick shackle.
+      ...roughGenerator.arc(x + w * 0.5, y + h * 0.43, w * 0.54, h * 0.52, Math.PI, Math.PI * 2, false, options).sets,
+      ...roughGenerator.arc(x + w * 0.5, y + h * 0.43, w * 0.42, h * 0.4, Math.PI, Math.PI * 2, false, options).sets,
+      ...roughGenerator.line(x + w * 0.25, y + h * 0.43, x + w * 0.25, y + h * 0.54, options).sets,
+      ...roughGenerator.line(x + w * 0.75, y + h * 0.43, x + w * 0.75, y + h * 0.54, options).sets,
+      // Lock body.
+      ...roughGenerator.rectangle(lockBodyX, lockBodyY, lockBodyW, lockBodyH, options).sets,
+      // Heart symbol indicating health.
+      ...roughGenerator.path(
+        [
+          `M ${x + w * 0.5} ${y + h * 0.66}`,
+          `C ${x + w * 0.46} ${y + h * 0.6}, ${x + w * 0.38} ${y + h * 0.61}, ${x + w * 0.39} ${y + h * 0.7}`,
+          `C ${x + w * 0.4} ${y + h * 0.77}, ${x + w * 0.47} ${y + h * 0.8}, ${x + w * 0.5} ${y + h * 0.83}`,
+          `C ${x + w * 0.53} ${y + h * 0.8}, ${x + w * 0.6} ${y + h * 0.77}, ${x + w * 0.61} ${y + h * 0.7}`,
+          `C ${x + w * 0.62} ${y + h * 0.61}, ${x + w * 0.54} ${y + h * 0.6}, ${x + w * 0.5} ${y + h * 0.66}`,
+          "Z",
+        ].join(" "),
+        options,
+      ).sets,
     ];
   }
 

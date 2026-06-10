@@ -72,6 +72,31 @@ function UxChannelsLettering({
   );
 }
 
+function WinningLettering({
+  shape,
+}: {
+  shape: Exclude<Shape, { type: "line" | "text" }>;
+}) {
+  const { x, y, width: w, height: h } = shape;
+  const common = { fontFamily: "var(--font-handwriting)", fill: "#dc2626", fontWeight: 700, fontStyle: "italic" } as const;
+  return (
+    <g className="select-none">
+      <text x={x + w * 0.08} y={y + h * 0.4} fontSize={Math.max(20, w * 0.095)} style={common}>
+        Stop rebuilding the engine.
+      </text>
+      <text
+        x={x + w * 0.08}
+        y={y + h * 0.74}
+        fontSize={Math.max(20, w * 0.095)}
+        textDecoration="underline"
+        style={common}
+      >
+        Start winning the race.
+      </text>
+    </g>
+  );
+}
+
 function getBoxLabelFontSize(shape: Exclude<Shape, { type: "line" | "text" }>, text: string) {
   const lines = (text || "").split("\n");
   const longestLine = lines.reduce((max, line) => Math.max(max, line.length), 0);
@@ -258,6 +283,7 @@ export default function PresenterPage() {
                 {shape.type === "uxChannels" && (
                   <UxChannelsLettering shape={shape} fill={shape.color ?? DEFAULT_SHAPE_COLOR} />
                 )}
+                {shape.type === "winning" && <WinningLettering shape={shape} />}
                 {Boolean(shape.label?.trim()) && (
                   (() => {
                     const labelLayout = getBoxLabelLayout(shape);
